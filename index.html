@@ -4,353 +4,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Performance Bonus Calculator</title>
-
 <style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    margin: 0;
-    padding: 20px;
-}
-
-.container {
-    max-width: 800px;
-    margin: auto;
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 0 12px rgba(0,0,0,.1);
-}
-
-h1 {
-    color: #1f4e79;
-}
-
-label {
-    display: block;
-    margin-top: 15px;
-    font-weight: bold;
-}
-
-input {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    box-sizing: border-box;
-}
-
-button {
-    margin-top: 20px;
-    background: #1f4e79;
-    color: white;
-    border: none;
-    padding: 12px 18px;
-    cursor: pointer;
-    border-radius: 6px;
-    font-size: 16px;
-}
-
-button:hover {
-    background: #163a5a;
-}
-
-.results {
-    margin-top: 30px;
-    padding: 20px;
-    background: #eef6ee;
-    border-radius: 10px;
-}
-
-.bonus {
-    padding: 8px 0;
-    font-size: 17px;
-}
-
-.total {
-    margin-top: 20px;
-    font-size: 28px;
-    font-weight: bold;
-    color: #0b6b0b;
-}
-
-.hidden {
-    display:none;
-}
+body { font-family: Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 20px; }
+.container { max-width: 800px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 0 12px rgba(0,0,0,.1); }
+h1 { color: #1f4e79; }
+label { display: block; margin-top: 15px; font-weight: bold; }
+input { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; }
+button { margin-top: 20px; background: #1f4e79; color: white; border: none; padding: 12px 18px; cursor: pointer; border-radius: 6px; font-size: 16px; }
+button:hover { background: #163a5a; }
+.results { margin-top: 30px; padding: 20px; background: #eef6ee; border-radius: 10px; }
+.bonus { padding: 8px 0; font-size: 17px; }
+.total { margin-top: 20px; font-size: 28px; font-weight: bold; color: #0b6b0b; }
+.bronze-section { margin-top: 20px; padding: 20px; background: #fff5e8; border: 2px solid #b87825; border-radius: 10px; }
+.total-section { margin-top: 20px; padding: 20px; background: #e5f3e5; border: 2px solid #2b7a2b; border-radius: 10px; }
+.total-section h2 { margin-top: 0; }
+.bronze-section h3 { margin: 0 0 10px; color: #80501a; }
+.hidden { display: none; }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
 <h1>Performance Bonus Calculator</h1>
-
-<label>
-How many personal customers do you have?
-</label>
-<input type="number" id="customers" min="0">
-
-<label>
-How many PV-producing sales teams do you have?
-</label>
-<input type="number" id="teamCount" min="0">
-
-<button onclick="buildTeamInputs()">
-Continue
-</button>
-
-<button onclick="resetCalculator()" style="background:#6c757d;">
-Reset Values
-</button>
-
+<label for="customers">How many personal customers do you have?</label>
+<input type="number" id="customers" min="0" step="1">
+<label for="teamCount">How many PV-producing sales teams do you have?</label>
+<input type="number" id="teamCount" min="0" step="1">
+<button type="button" onclick="buildTeamInputs()">Continue</button>
+<button type="button" onclick="resetCalculator()" style="background:#6c757d;">Reset Values</button>
 <div id="teamInputs"></div>
-
-<div id="results"></div>
-
+<div id="results" aria-live="polite"></div>
 </div>
-
 <script>
-
 function buildTeamInputs() {
-
-    const count = parseInt(document.getElementById('teamCount').value || 0);
-
+    const count = Number(document.getElementById('teamCount').value || 0);
+    if (!Number.isSafeInteger(count) || count < 0 || count > 1000) {
+        document.getElementById('teamInputs').textContent = 'Enter a valid number of sales teams (0 to 1000).';
+        document.getElementById('results').innerHTML = '';
+        return;
+    }
     let html = '';
-
-    for(let i=1;i<=count;i++) {
-
-        html += `
-        <label>PV for Sales Team #${i}</label>
-        <input type="number" id="team${i}" min="0">
-        `;
+    for (let i = 1; i <= count; i++) {
+        html += `<label for="team${i}">PV for Sales Team #${i}</label>
+                 <input type="number" id="team${i}" min="0" step="any">`;
     }
-
-    if(count >= 0) {
-        html += `<button onclick="calculateBonus()">Calculate Bonus</button>`;
-    }
-
+    html += '<button type="button" onclick="calculateBonus()">Calculate Bonus</button>';
     document.getElementById('teamInputs').innerHTML = html;
+    document.getElementById('results').innerHTML = '';
 }
-
-
-function bonusPercent(totalPV){
-
-    if(totalPV >= 7500) return 0.25;
-    if(totalPV >= 4000) return 0.21;
-    if(totalPV >= 2500) return 0.18;
-    if(totalPV >= 1500) return 0.15;
-    if(totalPV >= 1000) return 0.12;
-    if(totalPV >= 600) return 0.09;
-    if(totalPV >= 300) return 0.06;
-    if(totalPV >= 100) return 0.03;
-
+function bonusPercent(totalPV) {
+    if (totalPV >= 7500) return 0.25;
+    if (totalPV >= 4000) return 0.21;
+    if (totalPV >= 2500) return 0.18;
+    if (totalPV >= 1500) return 0.15;
+    if (totalPV >= 1000) return 0.12;
+    if (totalPV >= 600) return 0.09;
+    if (totalPV >= 300) return 0.06;
+    if (totalPV >= 100) return 0.03;
     return 0;
 }
-
-
-function currency(v){
-    return v.toLocaleString('en-US',{
-        style:'currency',
-        currency:'USD'
-    });
+function currency(v) {
+    return v.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
-
 function resetCalculator() {
-
     document.getElementById('customers').value = '';
     document.getElementById('teamCount').value = '';
-
     document.getElementById('teamInputs').innerHTML = '';
     document.getElementById('results').innerHTML = '';
 }
-
-function calculateBonus(){
-
-    const customers =
-        parseInt(document.getElementById('customers').value || 0);
-
-    const teamCount =
-        parseInt(document.getElementById('teamCount').value || 0);
-
-    const personalCircleVolume =
-        customers * 35.66;
-
+function calculateBonus() {
+    const customers = Number(document.getElementById('customers').value || 0);
+    const teamCount = Number(document.getElementById('teamCount').value || 0);
+    if (!Number.isSafeInteger(customers) || customers < 0 || !Number.isSafeInteger(teamCount) || teamCount < 0 || teamCount > 1000) {
+        document.getElementById('results').textContent = 'Enter valid nonnegative whole numbers for customers and sales teams.';
+        return;
+    }
+    const personalCircleVolume = customers * 35.66;
     let teamPVs = [];
     let totalTeamPV = 0;
-
-    for(let i=1;i<=teamCount;i++){
-
-        const pv =
-            parseFloat(document.getElementById('team'+i).value || 0);
-
+    for (let i = 1; i <= teamCount; i++) {
+        const input = document.getElementById('team' + i);
+        if (!input) {
+            document.getElementById('results').textContent = 'Click Continue to generate the sales team fields.';
+            return;
+        }
+        const pv = Number(input.value || 0);
+        if (!Number.isFinite(pv) || pv < 0) {
+            document.getElementById('results').textContent = 'Enter a valid nonnegative PV for each sales team.';
+            return;
+        }
         teamPVs.push(pv);
-
         totalTeamPV += pv;
     }
-
-    const totalPV =
-        personalCircleVolume + totalTeamPV;
-
-    const pct =
-        bonusPercent(totalPV);
-
+    const totalPV = personalCircleVolume + totalTeamPV;
+    if (!Number.isFinite(totalPV)) {
+        document.getElementById('results').textContent = 'The values are too large to calculate.';
+        return;
+    }
+    const pct = bonusPercent(totalPV);
     let results = '';
-
     let totalBonus = 0;
+    results += `<div class="bonus">✅ Personal Circle Volume: ${personalCircleVolume.toFixed(2)}</div>`;
+    results += `<div class="bonus">✅ Total Points Generated: ${totalPV.toFixed(2)}</div>`;
 
-results += `
-<div class="bonus">
-✅ Total Points Generated:
-${totalPV.toFixed(2)}
-</div>`;
-
-
-    const personalCircleBonus =
-        personalCircleVolume * 2.92 * pct;
-
-    if(personalCircleBonus > 0){
-
+    const personalCircleBonus = personalCircleVolume * 2.92 * pct;
+    if (personalCircleBonus > 0) {
         totalBonus += personalCircleBonus;
-
-        results += `
-        <div class="bonus">
-        ✅ Personal Circle Performance Bonus:
-        ${currency(personalCircleBonus)}
-        </div>`;
+        results += `<div class="bonus">✅ Personal Circle Performance Bonus: ${currency(personalCircleBonus)}</div>`;
     }
-
-    const retailProfit =
-        customers * 26;
-
-    if(retailProfit > 0){
-
+    const retailProfit = customers * 26;
+    if (retailProfit > 0) {
         totalBonus += retailProfit;
-
-        results += `
-        <div class="bonus">
-        ✅ Customer Retail & Subscription Profit:
-        ${currency(retailProfit)}
-        </div>`;
+        results += `<div class="bonus">✅ Customer Retail &amp; Subscription Profit: ${currency(retailProfit)}</div>`;
     }
-
-    for(let i=0;i<teamPVs.length;i++){
-
-        const teamBonus =
-           (pct - bonusPercent(teamPVs[i]))
-           * (teamPVs[i] * 2.92);
-
-        if(teamBonus > 0){
-
+    for (let i = 0; i < teamPVs.length; i++) {
+        const teamBonus = (pct - bonusPercent(teamPVs[i])) * (teamPVs[i] * 2.92);
+        if (teamBonus > 0) {
             totalBonus += teamBonus;
-
-            results += `
-            <div class="bonus">
-            ✅ Team #${i+1} Bonus:
-            ${currency(teamBonus)}
-            </div>`;
+            results += `<div class="bonus">✅ Team #${i + 1} Bonus: ${currency(teamBonus)}</div>`;
         }
     }
-
-    const foundationQualified =
-        totalPV >= 600 &&
-        teamPVs.filter(x => x >= 100).length >= 3;
-
-    const builderQualified =
-        totalPV >= 2500 &&
-        teamPVs.filter(x => x >= 300).length >= 3;
-
-    const baseAmount =
-        personalCircleBonus +
-        teamPVs.reduce((sum,pv)=>{
-            return sum +
-                ((pct - bonusPercent(pv))
-                * (pv * 2.92));
-        },0);
-
-    if(foundationQualified){
-
-        const foundationBonus =
-            baseAmount * 0.30;
-
-        totalBonus += foundationBonus;
-
-        results += `
-        <div class="bonus">
-        ✅ Bronze Foundation Bonus (30%):
-        ${currency(foundationBonus)}
-        </div>`;
+    const foundationQualified = totalPV >= 600 && teamPVs.filter(x => x >= 100).length >= 3;
+    const builderQualified = totalPV >= 2500 && teamPVs.filter(x => x >= 300).length >= 3;
+    const baseAmount = personalCircleBonus + teamPVs.reduce((sum, pv) => {
+        return sum + ((pct - bonusPercent(pv)) * (pv * 2.92));
+    }, 0);
+    let bronzeResults = '';
+    if (foundationQualified) {
+        const foundationBonus = baseAmount * 0.30;
+        bronzeResults += `<div class="bonus">✅ Bronze Foundation Bonus (30%): ${currency(foundationBonus)}</div>`;
     }
-
-    if(builderQualified){
-
-        const builderBonus =
-            baseAmount * 0.40;
-
-        totalBonus += builderBonus;
-
-        results += `
-        <div class="bonus">
-        ✅ Bronze Builder Bonus (40%):
-        ${currency(builderBonus)}
-        </div>`;
+    if (builderQualified) {
+        const builderBonus = baseAmount * 0.40;
+        bronzeResults += `<div class="bonus">✅ Bronze Builder Bonus (40%): ${currency(builderBonus)}</div>`;
     }
-
-    const performanceBonusBase =
-        totalPV * 2.92;
-
+    const performanceBonusBase = totalPV * 2.92;
     let leadershipBonus = 0;
-    let leadershipLabel = "";
-
-    if(totalPV >= 15000){
-
-        leadershipBonus =
-            performanceBonusBase * 0.06;
-
-        leadershipLabel =
-            "Ruby + Performance Elite Bonus";
-
-    } else if(totalPV >= 12500){
-
-        leadershipBonus =
-            performanceBonusBase * 0.04;
-
-        leadershipLabel =
-            "Performance Elite Bonus";
-
-    } else if(totalPV >= 10000){
-
-        leadershipBonus =
-            performanceBonusBase * 0.02;
-
-        leadershipLabel =
-            "Performance Plus Bonus";
+    let leadershipLabel = '';
+    if (totalPV >= 15000) {
+        leadershipBonus = performanceBonusBase * 0.06;
+        leadershipLabel = 'Ruby + Performance Elite Bonus';
+    } else if (totalPV >= 12500) {
+        leadershipBonus = performanceBonusBase * 0.04;
+        leadershipLabel = 'Performance Elite Bonus';
+    } else if (totalPV >= 10000) {
+        leadershipBonus = performanceBonusBase * 0.02;
+        leadershipLabel = 'Performance Plus Bonus';
     }
-
-    if(leadershipBonus > 0){
-
+    if (leadershipBonus > 0) {
         totalBonus += leadershipBonus;
-
-        results += `
-        <div class="bonus">
-        ✅ ${leadershipLabel}:
-        ${currency(leadershipBonus)}
-        </div>`;
+        results += `<div class="bonus">✅ ${leadershipLabel}: ${currency(leadershipBonus)}</div>`;
     }
-
     document.getElementById('results').innerHTML = `
         <div class="results">
             <h2>Bonus Summary</h2>
-
             ${results}
-
-            <div class="total">
-                Total Bonus Earned:
-                ${currency(totalBonus)}
-            </div>
         </div>
-    `;
+        <section class="total-section" aria-label="Total Bonus Earned excluding Bronze bonuses">
+            <h2>Total Bonus Earned</h2>
+            <div class="total">${currency(totalBonus)}</div>
+            <p>Excludes Bronze Foundation and Bronze Builder bonuses.</p>
+        </section>
+        ${bronzeResults ? `<section class="bronze-section" aria-label="Additional Bronze bonuses"><h2>If Bronze Bonus Earned Then Add</h2>${bronzeResults}</section>` : ''}`;
 }
-
 </script>
 <div style="text-align: center; margin-top: 30px; padding: 15px; font-size: 13px; color: #666; font-style: italic;">
     These calculations are based off of a registered member customer order of $150 which results in $26 Retail Profit and 35.66 PV/$104 BV
