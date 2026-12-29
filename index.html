@@ -45,7 +45,7 @@ function buildTeamInputs() {
     let html = '';
     for (let i = 1; i <= count; i++) {
         html += `<label for="team${i}">PV for Sales Team #${i}</label>
-                 <input type="number" id="team${i}" min="0" step="any">`;
+                 <input type="number" id="team${i}" min="0" max="7499" step="any">`;
     }
     html += '<button type="button" onclick="calculateBonus()">Calculate Bonus</button>';
     document.getElementById('teamInputs').innerHTML = html;
@@ -88,8 +88,8 @@ function calculateBonus() {
             return;
         }
         const pv = Number(input.value || 0);
-        if (!Number.isFinite(pv) || pv < 0) {
-            document.getElementById('results').textContent = 'Enter a valid nonnegative PV for each sales team.';
+        if (!Number.isFinite(pv) || pv < 0 || pv > 7499) {
+            document.getElementById('results').textContent = 'Each Sales Team PV must be between 0 and 7,499.';
             return;
         }
         teamPVs.push(pv);
