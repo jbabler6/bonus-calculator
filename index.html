@@ -131,11 +131,11 @@ function calculateBonus() {
     let bronzeResults = '';
     if (foundationQualified) {
         const foundationBonus = baseAmount * 0.30;
-        bronzeResults += `<div class="bonus">✅ Bronze Foundation Bonus (30%): ${currency(foundationBonus)}</div>`;
+        bronzeResults += `<div class="bonus">✅ Bronze Foundation Bonus (30% of the total performance bonus): ${currency(foundationBonus)}</div>`;
     }
     if (builderQualified) {
         const builderBonus = baseAmount * 0.40;
-        bronzeResults += `<div class="bonus">✅ Bronze Builder Bonus (40%): ${currency(builderBonus)}</div>`;
+        bronzeResults += `<div class="bonus">✅ Bronze Builder Bonus (40% of the total performance bonus): ${currency(builderBonus)}</div>`;
     }
     const performanceBonusBase = totalPV * 2.92;
     let leadershipBonus = 0;
